@@ -93,3 +93,12 @@
 .presentation.light .presentation-eyebrow{color:#2456b5}
 .perso-figura a{display:inline}
 .perso-figura a svg{margin-left:3px;vertical-align:-1px}
+
+/* Conclusão: cartões maiores, linhas centralizadas (3 + 2) e texto que nunca vaza do cartão */
+.palco-centro{align-items:center;text-align:center;justify-content:center}
+.palco-centro .ficha-grade{display:flex;flex-wrap:wrap;justify-content:center;width:100%;gap:24px}
+.palco-centro h1{margin-bottom:4px}.palco-centro .palco-dica{margin-bottom:18px}
+.palco-centro .ficha-card{flex:0 0 min(380px,calc((100% - 48px) / 3));min-height:150px;align-items:center;text-align:center;padding:16px 18px}
+.ficha-tema{font-size:clamp(22px,2.1vw,34px);overflow-wrap:anywhere;hyphens:auto;max-width:100%}
+.ficha-card{min-width:0}
+@media (max-width:760px){.palco-centro .ficha-card{flex:0 0 100%;min-height:110px}}

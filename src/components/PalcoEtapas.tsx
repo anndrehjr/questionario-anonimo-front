@@ -53,7 +53,7 @@ export function ConclusaoFichas({ dados, apoio }: { dados: ResultadoQuiz; apoio?
   const [origem, setOrigem] = useState<HTMLElement | null>(null);
   const fichas = dados.perguntas.map((p, i) => construirFicha(resumirPergunta(p, dados), i + 1, apoio));
   const f = aberta === null ? null : fichas[aberta];
-  return <section className="presentation-slide palco-etapa" aria-labelledby="palco-concl-titulo">
+  return <section className="presentation-slide palco-etapa palco-centro" aria-labelledby="palco-concl-titulo">
     <span className="presentation-eyebrow">CONCLUSÃO · RESULTADOS AO VIVO</span>
     <h1 id="palco-concl-titulo">Conclusão</h1>
     <p className="palco-dica">Escolha uma questão para comentar o que a turma mostrou.</p>
