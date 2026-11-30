@@ -1,0 +1,11 @@
+Imagens usadas na galeria "Conheça as personalidades" (apresentação do Voto).
+Todas em domínio público, baixadas do Wikimedia Commons em tamanho reduzido (miniatura de 960 px; Zumbi no original de 713 px).
+
+zumbi.jpg    - Antônio Parreiras, "Zumbi" (1927), pintura a óleo. Domínio público (autor morreu em 1937).
+               Representação artística, não um retrato feito em vida.
+               https://commons.wikimedia.org/wiki/File:Ant%C3%B4nio_Parreiras_-_Zumbi.jpg
+machado.jpg  - Marc Ferrez, fotografia de cerca de 1890, acervo Instituto Moreira Salles. Domínio público.
+               https://commons.wikimedia.org/wiki/File:Machado_de_Assis_by_Marc_Ferrez_-_Original.jpg
+ruth.jpg     - Retrato de Ruth de Souza, 1968, autoria desconhecida, Arquivo Nacional (Fundo Correio da Manhã). Domínio público.
+               https://commons.wikimedia.org/wiki/File:Ruth_de_Souza_(1968).tif
+Licenças e identificação conferidas na API do Wikimedia Commons em 2026-11-30.

@@ -1,16 +1,125 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Expand, Moon, QrCode, Sun, X } from 'lucide-react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { QRCodeSVG } from 'qrcode.react';
 import { BackLink, PanelLoading } from '../components/layouts';
+import { Agradecimento, ConclusaoFichas, GaleriaPersonalidades, PalcoVisoes } from '../components/PalcoEtapas';
 import { obterResultados, listarQuizzes } from '../lib/api';
 import { CORES_GRAFICO } from '../lib/cores';
+import { fraseLideranca, lideranca } from '../lib/conclusao';
 import { calcularPercentuais } from '../lib/percentuais';
-import { lideranca } from '../lib/conclusao';
-import { conteudoDoQuiz, perguntaDoConteudo } from '../lib/personalidades';
-import { ConclusaoView } from '../components/ConclusaoView';
-import { Personalidades } from '../components/Personalidades';
+import { conteudoDoQuiz } from '../lib/personalidades';
+import { MENSAGEM_ESTADO, gruposDaVisao, recorte, visoesDisponiveis, type Visao } from '../lib/recorte';
+import '../components/palco.css';
 
-export default function PresentationPage(){const {id}=useParams();const navigate=useNavigate();const quizId=Number(id);const [slide,setSlide]=useState(-1);const [qr,setQr]=useState(true);const [claro,setClaro]=useState(false);const [controles,setControles]=useState(true);const result=useQuery({queryKey:['resultados',quizId],queryFn:()=>obterResultados(quizId),refetchInterval:5000});const quizzes=useQuery({queryKey:['quizzes'],queryFn:listarQuizzes});const quiz=quizzes.data?.find((q)=>q.id===quizId);useEffect(()=>{let timeout=0;const move=()=>{setControles(true);window.clearTimeout(timeout);timeout=window.setTimeout(()=>setControles(false),3000)};const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){if(document.fullscreenElement)document.exitFullscreen();else navigate(`/admin/quizzes/${quizId}/resultados`)}if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();setSlide((v)=>Math.min(v+1,(result.data?.perguntas.length??0)))}if(e.key==='ArrowLeft')setSlide((v)=>Math.max(-1,v-1));if(e.key.toLowerCase()==='f'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()}if(e.key.toLowerCase()==='q')setQr((v)=>!v)};window.addEventListener('mousemove',move);window.addEventListener('keydown',key);return()=>{window.clearTimeout(timeout);window.removeEventListener('mousemove',move);window.removeEventListener('keydown',key)}},[navigate,quizId,result.data?.perguntas.length]);const toggleFullscreen=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()};const pergunta=slide>=0?result.data?.perguntas[slide]:undefined;const opcoes=pergunta?calcularPercentuais(pergunta.opcoes):[];const vencedoras=pergunta?(lideranca(pergunta.opcoes)?.opcoes??[]):[];const nPerg=result.data?.perguntas.length??0;const apoio=conteudoDoQuiz(quiz?.slug);if(result.isPending || quizzes.isPending) return <PanelLoading text="Carregando apresentação…"/>;if(!result.data || !quiz) return <section className="panel-surface collection-empty"><h2>Apresentação indisponível</h2><BackLink/></section>;return <section className={`presentation ${claro?'light':''} ${controles?'show-controls':''}`}><div className="presentation-top"><Link to={`/admin/quizzes/${quizId}/resultados`}><X size={19}/> <span>Sair da apresentação</span></Link><div><button aria-label="Alternar tema" onClick={()=>setClaro(!claro)}>{claro?<Moon size={18}/>:<Sun size={18}/>}</button><button aria-label="Alternar QR Code" onClick={()=>setQr(!qr)}><QrCode size={18}/></button><button aria-label="Alternar tela cheia" onClick={toggleFullscreen}><Expand size={18}/></button></div></div>{slide===-1?<section className="presentation-title-slide"><span className="presentation-eyebrow">VOZES DA TURMA · QUESTIONÁRIO ANÔNIMO</span><h1>{result.data?.titulo??quiz?.titulo??'Resultados da turma'}</h1>{qr&&<><p>Escaneie o código para compartilhar sua opinião.</p><div className="presentation-qr"><QRCodeSVG value={`${window.location.origin}/q/${quiz.slug}`} size={228} includeMargin/></div><span className="presentation-url">{window.location.origin}/q/{quiz.slug}</span></>}</section>:slide===nPerg&&nPerg>0?<section className="presentation-slide" key="conclusao"><span className="presentation-eyebrow">CONCLUSÃO · RESULTADOS AO VIVO</span><ConclusaoView dados={result.data} slide/><span className="presentation-footer">{result.data.totalParticipacoes} participações</span></section>:pergunta?<section className="presentation-slide" key={slide}><span className="presentation-eyebrow">PERGUNTA {String(slide+1).padStart(2,'0')} · RESULTADOS AO VIVO</span><h1>{pergunta.enunciado}</h1>{pergunta.totalVotos===0?<p className="presentation-empty">Ainda sem respostas</p>:<div className="presentation-data"><div className="presentation-chart"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={opcoes} dataKey="votos" nameKey="texto" outerRadius="66%" label={({percent})=>percent&&percent>=.05?`${Math.round(percent*100)}%`:''} labelLine={false} stroke="none" isAnimationActive={!window.matchMedia('(prefers-reduced-motion: reduce)').matches} animationBegin={0} animationDuration={500}>{opcoes.map((o,i)=><Cell key={o.opcaoId} fill={CORES_GRAFICO[i%CORES_GRAFICO.length]}/>)}</Pie><Tooltip formatter={(value,name)=>[`${value} votos (${((Number(value)/pergunta.totalVotos)*100).toFixed(0)}%)`,name]}/></PieChart></ResponsiveContainer></div><div className="presentation-legend">{opcoes.map((o,i)=><div className={`presentation-option ${vencedoras.some(v=>v.opcaoId===o.opcaoId)?'winner':''}`} key={o.opcaoId}><span className="presentation-swatch" style={{background:CORES_GRAFICO[i%CORES_GRAFICO.length]}}/><span>{o.texto}</span><strong>{o.percentual}%</strong>{vencedoras.some(v=>v.opcaoId===o.opcaoId)&&<b className="presentation-winner">MAIS VOTADA</b>}</div>)}</div></div>}{apoio&&perguntaDoConteudo(apoio,pergunta)&&<div className="slide-pers"><Personalidades conteudo={apoio} recolhivel/></div>}<span className="presentation-footer">Pergunta {slide+1} de {result.data?.perguntas.length} <i/> {result.data?.totalParticipacoes??0} participações</span></section>:<section className="presentation-title-slide"><span className="presentation-eyebrow">QUESTIONÁRIO</span><h1>{result.data?.titulo}</h1><p>Não há perguntas neste questionário.</p></section>}<div className="presentation-controls"><button aria-label="Pergunta anterior" onClick={()=>setSlide((v)=>Math.max(-1,v-1))}><ArrowLeft size={20}/></button><span>{slide<0?'Início':slide===nPerg?'Conclusão':`${slide+1} / ${nPerg}`}</span><button aria-label="Próxima pergunta" onClick={()=>setSlide((v)=>Math.min(v+1,(result.data?.perguntas.length??0)))}><ArrowRight size={20}/></button></div><div className="presentation-hint">← → navegar <span>·</span> F tela cheia <span>·</span> Q QR Code <span>·</span> Esc sair</div></section>}
+type Etapa = { tipo: 'titulo' } | { tipo: 'pergunta'; indice: number } | { tipo: 'galeria' } | { tipo: 'conclusao' } | { tipo: 'obrigado' };
+const reduzMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const detalheAberto = () => !!document.querySelector('[role="dialog"][aria-modal="true"]');
+const interativo = (alvo: EventTarget | null) => alvo instanceof HTMLElement && !!alvo.closest('button,a,summary,input,select,textarea,[role="dialog"]');
+
+export default function PresentationPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const quizId = Number(id);
+  const [indice, setIndice] = useState(0);
+  const [qr, setQr] = useState(true);
+  const [claro, setClaro] = useState(false);
+  const [controles, setControles] = useState(true);
+  const [visao, setVisao] = useState<Visao>('geral');
+  const [grupo, setGrupo] = useState<string | null>(null);
+  const result = useQuery({ queryKey: ['resultados', quizId], queryFn: () => obterResultados(quizId), refetchInterval: 5000 });
+  const quizzes = useQuery({ queryKey: ['quizzes'], queryFn: listarQuizzes });
+  const quiz = quizzes.data?.find((q) => q.id === quizId);
+  const dados = result.data;
+  const apoio = conteudoDoQuiz(quiz?.slug);
+
+  const etapas = useMemo<Etapa[]>(() => {
+    const n = dados?.perguntas.length ?? 0;
+    return [{ tipo: 'titulo' }, ...Array.from({ length: n }, (_, i): Etapa => ({ tipo: 'pergunta', indice: i })),
+      ...(apoio && n > 0 ? [{ tipo: 'galeria' } as Etapa] : []), { tipo: 'conclusao' }, { tipo: 'obrigado' }];
+  }, [dados?.perguntas.length, apoio]);
+  const total = etapas.length;
+  const totalRef = useRef(total); totalRef.current = total;
+  const avancar = () => setIndice((v) => Math.min(v + 1, totalRef.current - 1));
+  const voltar = () => setIndice((v) => Math.max(0, v - 1));
+  const alternarTelaCheia = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+
+  useEffect(() => {
+    let timeout = 0;
+    const mover = () => { setControles(true); window.clearTimeout(timeout); timeout = window.setTimeout(() => setControles(false), 3000); };
+    const tecla = (e: KeyboardEvent) => {
+      if (detalheAberto()) return; // o detalhe ampliado cuida das próprias teclas (Esc fecha só ele)
+      if (e.key === 'Escape') { if (document.fullscreenElement) document.exitFullscreen(); else navigate(`/admin/quizzes/${quizId}/resultados`); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); avancar(); }
+      else if (e.key === ' ' && !interativo(e.target)) { e.preventDefault(); avancar(); } // espaço só avança fora de botões
+      else if (e.key === 'ArrowLeft') voltar();
+      else if (e.key.toLowerCase() === 'f') alternarTelaCheia();
+      else if (e.key.toLowerCase() === 'q') setQr((v) => !v);
+    };
+    window.addEventListener('mousemove', mover); window.addEventListener('keydown', tecla);
+    return () => { window.clearTimeout(timeout); window.removeEventListener('mousemove', mover); window.removeEventListener('keydown', tecla); };
+  }, [navigate, quizId]);
+
+  if (result.isPending || quizzes.isPending) return <PanelLoading text="Carregando apresentação…" />;
+  if (!dados || !quiz) return <section className="panel-surface collection-empty"><h2>Apresentação indisponível</h2><BackLink /></section>;
+
+  const etapa = etapas[Math.min(indice, total - 1)];
+  const nPerg = dados.perguntas.length;
+  const visoes = visoesDisponiveis(dados);
+  const escolher = (v: Visao) => { setVisao(v); setGrupo(gruposDaVisao(v, dados)[0]?.chave ?? null); };
+  const rotuloEtapa = etapa.tipo === 'titulo' ? 'Início' : etapa.tipo === 'pergunta' ? `${etapa.indice + 1} / ${nPerg}` : etapa.tipo === 'galeria' ? 'Personalidades' : etapa.tipo === 'conclusao' ? 'Conclusão' : 'Agradecimento';
+
+  // Função (não componente) para o gráfico não remontar a cada atualização de 5 s.
+  function renderPergunta(i: number) {
+    const pergunta = dados!.perguntas[i];
+    // Perspectiva mantida ao avançar; se o grupo não existe mais, volta ao primeiro disponível.
+    const visaoAtiva: Visao = visoes.includes(visao) ? visao : 'geral';
+    const grupos = gruposDaVisao(visaoAtiva, dados!);
+    const grupoAtivo = grupos.find((g) => g.chave === grupo)?.chave ?? grupos[0]?.chave ?? null;
+    const r = recorte(pergunta, visaoAtiva, grupoAtivo, dados!);
+    const opcoes = calcularPercentuais(r.opcoes);
+    const lider = r.estado === 'ok' ? lideranca(r.opcoes) : null;
+    const eLider = (opcaoId: number) => !!lider?.opcoes.some((o) => o.opcaoId === opcaoId);
+    return <section className="presentation-slide palco-pergunta" key={i}>
+      <span className="presentation-eyebrow">PERGUNTA {String(i + 1).padStart(2, '0')} · RESULTADOS AO VIVO</span>
+      <h1>{pergunta.enunciado}</h1>
+      <PalcoVisoes visoes={visoes} visao={visaoAtiva} grupos={grupos} grupo={grupoAtivo} onVisao={escolher} onGrupo={setGrupo} />
+      <p className="palco-selecao" aria-live="polite">
+        {visaoAtiva === 'geral' ? 'Mostrando: todos os votos' : `Mostrando: ${r.rotulo}`}{r.estado === 'ok' && ` · ${r.total} ${r.total === 1 ? 'voto' : 'votos'}`}
+        {lider && <b className="palco-lider"> · {lider.empate ? 'Empate.' : fraseLideranca(lider)}</b>}
+        {lider?.empate && <span> {fraseLideranca(lider)}</span>}
+      </p>
+      {r.estado !== 'ok' ? <p className="presentation-empty" role="status">{r.estado === 'sem-respostas' && visaoAtiva === 'geral' ? 'Ainda sem respostas' : MENSAGEM_ESTADO[r.estado]}</p> :
+        <div className="presentation-data">
+          <div className="presentation-chart"><ResponsiveContainer width="100%" height="100%"><PieChart>
+            <Pie data={opcoes} dataKey="votos" nameKey="texto" outerRadius="66%" label={({ percent }) => percent && percent >= .05 ? `${Math.round(percent * 100)}%` : ''} labelLine={false} stroke="none" isAnimationActive={!reduzMovimento()} animationBegin={0} animationDuration={500}>
+              {opcoes.map((o, k) => <Cell key={o.opcaoId} fill={CORES_GRAFICO[k % CORES_GRAFICO.length]} />)}</Pie>
+            <Tooltip formatter={(value, name) => [`${value} votos (${((Number(value) / r.total) * 100).toFixed(0)}%)`, name]} /></PieChart></ResponsiveContainer></div>
+          <div className="presentation-legend">{opcoes.map((o, k) => <div className={`presentation-option ${eLider(o.opcaoId) ? 'winner' : ''}`} key={o.opcaoId}>
+            <span className="presentation-swatch" style={{ background: CORES_GRAFICO[k % CORES_GRAFICO.length] }} /><span>{o.texto}{eLider(o.opcaoId) && <b className="presentation-winner">{lider?.empate ? 'EMPATE' : 'MAIS VOTADA'}</b>}</span>
+            <strong>{o.percentual}% <em>{o.votos} {o.votos === 1 ? 'voto' : 'votos'}</em></strong>
+            <span className="presentation-bar" aria-hidden="true"><i style={{ width: o.percentual + '%', background: CORES_GRAFICO[k % CORES_GRAFICO.length] }} /></span></div>)}</div>
+        </div>}
+      <span className="presentation-footer">Pergunta {i + 1} de {nPerg} <i /> {dados!.totalParticipacoes} participações</span>
+    </section>;
+  }
+
+  return <section className={`presentation ${claro ? 'light' : ''} ${controles ? 'show-controls' : ''}`}>
+    <div className="presentation-top"><Link to={`/admin/quizzes/${quizId}/resultados`}><X size={19} /> <span>Sair da apresentação</span></Link>
+      <div><button aria-label="Alternar tema" onClick={() => setClaro(!claro)}>{claro ? <Moon size={18} /> : <Sun size={18} />}</button>
+        <button aria-label="Alternar QR Code" onClick={() => setQr(!qr)}><QrCode size={18} /></button>
+        <button aria-label="Alternar tela cheia" onClick={alternarTelaCheia}><Expand size={18} /></button></div></div>
+    {etapa.tipo === 'titulo' ? <section className="presentation-title-slide"><span className="presentation-eyebrow">VOZES DA TURMA · QUESTIONÁRIO ANÔNIMO</span><h1>{dados.titulo ?? quiz.titulo ?? 'Resultados da turma'}</h1>
+      {qr && <><p>Escaneie o código para compartilhar sua opinião.</p><div className="presentation-qr"><QRCodeSVG value={`${window.location.origin}/q/${quiz.slug}`} size={228} includeMargin /></div><span className="presentation-url">{window.location.origin}/q/{quiz.slug}</span></>}</section>
+      : etapa.tipo === 'pergunta' ? renderPergunta(etapa.indice)
+      : etapa.tipo === 'galeria' && apoio ? <GaleriaPersonalidades conteudo={apoio} />
+      : etapa.tipo === 'conclusao' ? <ConclusaoFichas dados={dados} apoio={apoio} />
+      : <Agradecimento />}
+    <div className="presentation-controls"><button className="palco-nav" onClick={voltar} disabled={indice === 0}><ArrowLeft size={22} aria-hidden="true" /><span>Anterior</span></button>
+      <span className="palco-etapa-rotulo" aria-live="polite">{rotuloEtapa}</span>
+      <button className="palco-nav" onClick={avancar} disabled={indice >= total - 1}><span>Próximo</span><ArrowRight size={22} aria-hidden="true" /></button></div>
+    <div className="presentation-hint">← → navegar <span>·</span> F tela cheia <span>·</span> Q QR Code <span>·</span> Esc sair</div>
+  </section>;
+}
