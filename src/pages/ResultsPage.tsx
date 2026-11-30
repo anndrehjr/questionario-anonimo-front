@@ -11,9 +11,14 @@ import { calcularPercentuais } from '../lib/percentuais';
 import { BackLink, PanelLoading, SectionHeader } from '../components/layouts';
 import { PanelDialog } from '../components/PanelDialog';
 import { isMock } from '../lib/mock';
+import { ConclusaoView } from '../components/ConclusaoView';
+import { Personalidades } from '../components/Personalidades';
+import { conteudoDoQuiz, perguntaDoConteudo, type ConteudoApoio } from '../lib/personalidades';
 import type { ResultadoPergunta } from '../types';
 
-function QuestionResult({ pergunta, numero, faixas }: { pergunta: ResultadoPergunta; numero: number; faixas: { chave: string; rotulo: string }[] }) {
+const celula = (n: number | undefined, chave: string, ocultos?: string[]) => ocultos?.includes(chave) ? 'oculto' : (n ?? 0);
+
+function QuestionResult({ pergunta, numero, faixas, apoio }: { pergunta: ResultadoPergunta; numero: number; faixas: { chave: string; rotulo: string }[]; apoio?: ConteudoApoio }) {
   const opcoes = calcularPercentuais(pergunta.opcoes);
   const max = Math.max(0, ...opcoes.map(o => o.votos));
   return <article className="result-card"><div className="result-card-heading">
@@ -30,7 +35,8 @@ function QuestionResult({ pergunta, numero, faixas }: { pergunta: ResultadoPergu
         <Tooltip formatter={v => [String(v), 'Votos']}/></PieChart></ResponsiveContainer>}
       <div className="pie-center"><strong>{pergunta.totalVotos}</strong><span>respostas</span></div></div></div>
     {faixas.length > 0 && <details className="perfil-detalhes"><summary>Por gênero e faixa etária</summary><div className="perfil-tabela-wrap"><table className="perfil-tabela"><thead><tr><th>Alternativa</th><th>Homem</th><th>Mulher</th>{faixas.map(f => <th key={f.chave}>{f.rotulo}</th>)}</tr></thead>
-      <tbody>{pergunta.opcoes.map(o => <tr key={o.opcaoId}><td>{o.texto}</td><td>{o.porGenero?.homem ?? 0}</td><td>{o.porGenero?.mulher ?? 0}</td>{faixas.map(f => <td key={f.chave}>{o.porFaixa?.[f.chave] ?? 0}</td>)}</tr>)}</tbody></table></div></details>}</article>;
+      <tbody>{pergunta.opcoes.map(o => <tr key={o.opcaoId}><td>{o.texto}</td><td>{celula(o.porGenero?.homem, 'homem', pergunta.gruposOcultos?.genero)}</td><td>{celula(o.porGenero?.mulher, 'mulher', pergunta.gruposOcultos?.genero)}</td>{faixas.map(f => <td key={f.chave}>{celula(o.porFaixa?.[f.chave], f.chave, pergunta.gruposOcultos?.faixa)}</td>)}</tr>)}</tbody></table></div><p className="concl-nota">“oculto”: grupo com menos de 5 respostas nesta pergunta, escondido para proteger o anonimato.</p></details>}
+    {apoio && perguntaDoConteudo(apoio, pergunta) && <Personalidades conteudo={apoio} recolhivel/>}</article>;
 }
 
 export default function ResultsPage() {
@@ -61,7 +67,8 @@ export default function ResultsPage() {
         try { await navigator.clipboard.writeText(window.location.origin + '/q/' + encodeURIComponent(quiz.slug)); toast.success('Link copiado.'); }
         catch { toast.error('Não foi possível copiar o link.'); }
       }}><Copy size={15}/>Copiar link</button></div>
-    <div className="results-list">{dados.perguntas.map((p,i) => <QuestionResult key={p.perguntaId} numero={i + 1} pergunta={p} faixas={dados.faixas ?? []}/>)}</div>
+    <div className="results-list">{dados.perguntas.map((p,i) => <QuestionResult key={p.perguntaId} numero={i + 1} pergunta={p} faixas={dados.faixas ?? []} apoio={conteudoDoQuiz(quiz?.slug)}/>)}</div>
+    <ConclusaoView dados={dados}/>
     <div className="desk-foot result-foot"><span><ShieldCheck size={16}/>Resultados anônimos e agrupados por pergunta.</span>
       {!isMock && <button className="template-link" onClick={() => setConfirmar(true)}><RotateCcw size={14}/>Zerar respostas</button>}</div>
     {confirmar && <PanelDialog title="Zerar respostas?" danger busy={reset.isPending} onClose={() => setConfirmar(false)}>

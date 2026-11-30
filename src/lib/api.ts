@@ -1,6 +1,7 @@
 import axios from 'axios';
 import type { Perfil, Quiz, ResultadoQuiz, Resposta } from '../types';
-import { demoResultado, isMock, quizDemo } from './mock';
+import { aplicarPrivacidade } from './privacidade';
+import { demoResultado, isMock, quizAtividade, quizDemo, resultadoAtividade } from './mock';
 
 export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '', withCredentials: true, headers: { 'Content-Type': 'application/json' } });
 api.interceptors.response.use((response) => response, (error: unknown) => {
@@ -8,7 +9,7 @@ api.interceptors.response.use((response) => response, (error: unknown) => {
   return Promise.reject(error);
 });
 
-const quizzesMock: Quiz[] = [quizDemo];
+const quizzesMock: Quiz[] = [quizDemo, quizAtividade];
 export async function buscarQuiz(slug: string): Promise<Quiz> {
   if (isMock) { const quiz = quizzesMock.find((item) => item.slug === slug); if (!quiz) throw { response: { status: 404 } }; if (!quiz.ativo) throw { response: { status: 410 } }; return quiz; }
   return (await api.get<Quiz>(`/api/public/quiz/${slug}`)).data;
@@ -25,8 +26,9 @@ export async function obterResultados(id: number): Promise<ResultadoQuiz> {
   if (isMock) {
     const quiz = quizzesMock.find(item => item.id === id);
     if (!quiz) throw new Error('Questionário indisponível.');
+    if (id === quizAtividade.id) return aplicarPrivacidade(structuredClone(resultadoAtividade));
     const original = id === demoResultado.quizId ? demoResultado : undefined;
-    return {
+    return aplicarPrivacidade({
       quizId: id, titulo: quiz.titulo, totalParticipacoes: quiz.participacoes ?? 0,
       perguntas: quiz.perguntas.map(pergunta => {
         const dados = original?.perguntas.find(p => p.perguntaId === pergunta.id);
@@ -36,9 +38,9 @@ export async function obterResultados(id: number): Promise<ResultadoQuiz> {
         return { perguntaId: pergunta.id, enunciado: pergunta.enunciado, opcoes,
           totalVotos: opcoes.reduce((total, o) => total + o.votos, 0) };
       }),
-    };
+    });
   }
-  return (await api.get<ResultadoQuiz>(`/api/admin/quizzes/${id}/resultados`)).data;
+  return aplicarPrivacidade((await api.get<ResultadoQuiz>(`/api/admin/quizzes/${id}/resultados`)).data);
 }
 export async function login(usuario: string, senha: string): Promise<void> {
   if (isMock) { if (usuario !== 'professor' || senha !== 'sala123') throw new Error('Credenciais inválidas'); return; }

@@ -42,3 +42,18 @@ it('inclui colunas de gênero e faixa etária quando o questionário coleta perf
   expect(csv).toContain('"A";"3";"100%";"1";"2";"1";"2"');
   expect(csv).toContain('"B";"0";"0%";"0";"0";"0";"0"');
 });
+
+it('CSV escreve "oculto" (nunca 0 nem a contagem) para grupos protegidos', async () => {
+  const link = { href: '', download: '', click: vi.fn() };
+  vi.stubGlobal('document', { createElement: () => link });
+  vi.stubGlobal('window', { setTimeout });
+  let arquivo: Blob | undefined;
+  vi.spyOn(URL, 'createObjectURL').mockImplementation(blob => { arquivo = blob as Blob; return 'blob:teste'; });
+  baixarResultados({
+    quizId: 1, titulo: 'T', totalParticipacoes: 8, coletaPerfil: true, faixas: [{ chave: 'a', rotulo: 'A' }, { chave: 'b', rotulo: 'B' }],
+    perguntas: [{ perguntaId: 1, enunciado: 'P', totalVotos: 8, gruposOcultos: { genero: ['homem'], faixa: ['a'] },
+      opcoes: [{ opcaoId: 1, texto: 'X', votos: 8, porGenero: { mulher: 8 }, porFaixa: { b: 8 } }] }],
+  }, 't');
+  const texto = await arquivo!.text();
+  expect(texto).toContain('"oculto";"8";"oculto";"8"');
+});
