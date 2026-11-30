@@ -102,3 +102,16 @@
 .ficha-tema{font-size:clamp(22px,2.1vw,34px);overflow-wrap:anywhere;hyphens:auto;max-width:100%}
 .ficha-card{min-width:0}
 @media (max-width:760px){.palco-centro .ficha-card{flex:0 0 100%;min-height:110px}}
+
+/* Conclusão: letras maiores para o projetor. Os textos dos cartões acompanham a largura do próprio cartão (cqw),
+   então "Personalidades" nunca estoura. Para ajustar tudo de uma vez, mude os 4 valores abaixo. */
+.palco-centro{--concl-titulo:clamp(40px,5.4vw,88px);--concl-sub:clamp(20px,2.2vw,34px);--concl-num:clamp(15px,5.2cqw,26px);--concl-tema:clamp(24px,8.6cqw,52px);
+  max-width:1700px;padding-left:6vw;padding-right:6vw}
+.palco-centro h1{font-size:var(--concl-titulo)}
+.palco-centro .palco-dica{font-size:var(--concl-sub);opacity:.92}
+.palco-centro .presentation-eyebrow{font-size:clamp(13px,1.1vw,18px)}
+.palco-centro .ficha-card{container-type:inline-size}
+.palco-centro .ficha-num{font-size:var(--concl-num)}
+.palco-centro .ficha-tema{font-size:var(--concl-tema);line-height:1.15}
+.palco-centro .ficha-card{flex:0 0 min(520px,calc((100% - 48px) / 3));min-height:clamp(150px,22vh,230px);justify-content:center}
+@media (max-width:760px){.palco-centro{padding-left:18px;padding-right:18px}.palco-centro .ficha-card{flex:0 0 100%}}
