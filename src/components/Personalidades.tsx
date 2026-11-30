@@ -2,7 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import type { ConteudoApoio } from '../lib/personalidades';
 import './conclusao.css';
 
-/** Biografias da atividade. `recolhivel` usa o painel do professor (aberto sob demanda). */
+/** Biografias da atividade. `recolhivel` usa o painel (aberto sob demanda). */
 export function Personalidades({ conteudo, recolhivel = false }: { conteudo: ConteudoApoio; recolhivel?: boolean }) {
   const corpo = <div className="pers-lista">{conteudo.personalidades.map((p) => <article className="pers-card" key={p.nome}>
     <h3>{p.nome}</h3>

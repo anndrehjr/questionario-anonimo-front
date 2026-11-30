@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f7f8f5" />
   <meta name="referrer" content="no-referrer" />
-  <title>Voto — Questionários anônimos</title>
-  <meta name="description" content="Questionários anônimos para uma sala de aula mais participativa." />
+  <title>Voto — Questionários e resultados</title>
+  <meta name="description" content="Questionários sem nome para ouvir grupos de forma simples." />
   <meta property="og:title" content="Questionário anônimo" />
-  <meta property="og:description" content="Sua opinião importa. Responda com segurança e anonimato." />
+  <meta property="og:description" content="Sua opinião importa. Responda sem informar nome nem e-mail." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script>
+    /* Aplica o tema salvo antes da primeira pintura, para não piscar branco no tema escuro. */
+    (function () { try { var t = localStorage.getItem('voto_tema'); if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; document.documentElement.style.colorScheme = t; } catch (e) {} })();
+  </script>
   <style>
     /* Tela de carregamento: linha no meio. Usada antes do app abrir e nas trocas de página. */
     .tela-carregando { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 22px; background: #f7f8f5; color: #1c2937; font: 600 15px Inter, system-ui, sans-serif; }

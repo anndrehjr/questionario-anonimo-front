@@ -1,3 +1,4 @@
+import { entrarTelaCheia } from '../lib/telaCheia';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
@@ -25,10 +26,10 @@ const linkPublico = (quiz: Quiz) => window.location.origin + '/q/' + encodeURICo
 type Filtro = 'todos' | 'ativos' | 'encerrados';
 type Modal = { tipo: 'qr' | 'excluir'; quiz: Quiz };
 
-function Metric({ kind, label, value, note }: { kind: 'sheets' | 'signal' | 'bars'; label: string; value?: number; note: string }) {
+function Metric({ kind, label, value, note }: { kind: 'sheets' | 'signal' | 'bars'; label: string; value?: number; note?: string }) {
   const Icon = { sheets: Files, signal: Activity, bars: Users }[kind];
   return <article className={'metric ' + kind}><div className="metric-top"><Icon size={17}/><h2>{label}</h2></div>
-    <strong>{value === undefined ? '—' : numero.format(value)}</strong><small>{note}</small>
+    <strong>{value === undefined ? '—' : numero.format(value)}</strong>{note && <small>{note}</small>}
     <div className="metric-art" aria-hidden="true"><i/><i/><i/></div></article>;
 }
 
@@ -106,9 +107,9 @@ export default function DashboardPage() {
   const limpar = () => { setBusca(''); setFiltro('todos'); };
   return <div className="overview">
     <section className="desk-hero"><SignalField/><div className="hero-body">
-      <span className="hero-kicker"><Waves size={18}/>Painel do educador</span>
-      <h1>Visão geral da turma</h1>
-      <p>Crie questionários e acompanhe a participação da turma.</p>
+      <span className="hero-kicker"><Waves size={18}/>Painel</span>
+      <h1>Visão geral</h1>
+      <p>Crie questionários e acompanhe as participações.</p>
       <div className="hero-buttons"><Link className="desk-btn bright" to="/admin/novo"><Plus size={17}/>Novo questionário</Link>
         <button className="desk-btn ghost" disabled={importar.isPending} onClick={() => file.current?.click()}><Upload size={16}/>{importar.isPending ? 'Importando…' : 'Importar JSON'}</button>
         <input hidden ref={file} type="file" accept="application/json,.json" aria-label="Arquivo JSON" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importar.mutate(f); }}/>
@@ -116,7 +117,7 @@ export default function DashboardPage() {
     <div className="overview-metrics">
       <Metric kind="sheets" label="Questionários" value={items?.length} note="Criados neste painel"/>
       <Metric kind="signal" label="Em coleta" value={items ? ativos : undefined} note="Com link ativo"/>
-      <Metric kind="bars" label="Participações" value={participacoes} note="Envios da turma"/>
+      <Metric kind="bars" label="Participações" value={participacoes}/>
     </div>
     <div className="collection-layout"><section id="questionarios" className="collection panel-surface" aria-labelledby="collection-title">
       <header className="collection-head"><div><FolderOpen size={19}/><h2 id="collection-title">Meus questionários</h2></div>
@@ -141,7 +142,7 @@ export default function DashboardPage() {
               <div className="more-wrap" ref={menu === q.id ? menuRef : undefined}><button className="desk-icon" aria-label={'Mais ações para ' + q.titulo} aria-expanded={menu === q.id}
                 onClick={() => setMenu(menu === q.id ? null : q.id)}><MoreHorizontal size={18}/></button>
                 {menu === q.id && <div className="desk-drop"><Link to={'/admin/quizzes/' + q.id + '/editar'}><Pencil/>Editar</Link>
-                  <Link to={'/admin/quiz/' + q.id + '/apresentar'}><MonitorPlay/>Apresentar</Link>
+                  <Link to={'/admin/quiz/' + q.id + '/apresentar'} onClick={() => { void entrarTelaCheia(); }}><MonitorPlay/>Apresentar</Link>
                   <button onClick={() => copiar(q)}><Copy/>Copiar link</button><button onClick={() => exportar(q)}><Download/>Exportar CSV</button>
                   <button className="danger-text" onClick={() => { setMenu(null); setModal({ tipo: 'excluir', quiz: q }); }}><Trash2/>Excluir</button></div>}</div></div>
           </li>;
@@ -149,7 +150,7 @@ export default function DashboardPage() {
       <footer className="collection-footer"><span>{items ? visiveis.length + ' de ' + total + (total === 1 ? ' questionário' : ' questionários') : 'Questionários'}</span>
         <button disabled={query.isFetching} onClick={() => query.refetch()}><RefreshCw size={13} className={query.isFetching ? 'spin' : ''}/>{query.isFetching ? 'Atualizando…' : 'Atualizar'}</button></footer>
     </section><CollectionStatus total={total} active={ativos} ready={!!items} onFilter={f => { setFiltro(f); setBusca(''); document.getElementById('questionarios')?.scrollIntoView({ block: 'nearest' }); }}/></div>
-    <footer className="desk-foot"><span><ShieldCheck size={16}/>As respostas da turma são anônimas.</span><span><i className={query.isError ? 'offline' : ''}/>{isMock ? 'Modo demonstração' : query.isError ? 'Falha na conexão' : query.isPending ? 'Conectando…' : 'Conectado à API'}</span></footer>
+    <footer className="desk-foot"><span><ShieldCheck size={16}/>As respostas são coletadas sem nome.</span><span><i className={query.isError ? 'offline' : ''}/>{isMock ? 'Modo demonstração' : query.isError ? 'Falha na conexão' : query.isPending ? 'Conectando…' : 'Conectado à API'}</span></footer>
     {modal?.tipo === 'qr' && <PanelDialog title="Compartilhar questionário" onClose={() => setModal(null)}>
       <p>{modal.quiz.titulo}</p><div className="share-qr"><QRCodeSVG size={172} value={linkPublico(modal.quiz)} level="M" marginSize={3}/></div>
       <label className="share-field"><Link2 size={16}/><input readOnly aria-label="Link do questionário" value={linkPublico(modal.quiz)} onFocus={e => e.target.select()}/></label>

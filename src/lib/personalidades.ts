@@ -15,11 +15,11 @@ export const ATIVIDADE_PERSONALIDADES: ConteudoApoio = {
   slug: 'cultura-indigena-e-personalidades-negras',
   titulo: 'Conheça as personalidades',
   fichas: [
-    { chave: 'pratica indigena', tema: 'Práticas indígenas', investigamos: 'Investigamos qual prática indígena mais despertou a curiosidade da turma: pesca, caça ou cultivo.', estudar: 'Como diferentes povos indígenas aprendem e ensinam essas práticas, de geração em geração?' },
-    { chave: 'comida indigena', tema: 'Alimentos indígenas', investigamos: 'Investigamos qual comida indígena a turma mais gostaria de comer: tapioca, mandioca ou aipim.', estudar: 'Qual é a diferença entre mandioca e aipim, e como a tapioca é feita?' },
-    { chave: 'objetos indigenas', tema: 'Objetos indígenas', investigamos: 'Investigamos qual objeto indígena a turma mais gostaria de ter: colares, pinturas ou vasos de argila.', estudar: 'O que esses objetos significam para os povos que os fazem, e como são feitos?' },
-    { chave: 'brincadeiras indigenas', tema: 'Brincadeiras indígenas', investigamos: 'Investigamos de quais brincadeiras indígenas a turma mais gosta: peteca, cabo de guerra ou perna de pau.', estudar: 'Que outras brincadeiras e jogos indígenas existem, e o que cada povo aprende com eles?' },
-    { chave: 'personalidades negras', tema: 'Personalidades negras', investigamos: 'Investigamos qual personalidade negra a turma mais gostaria de ser: Zumbi dos Palmares, Machado de Assis ou Ruth de Souza.', estudar: 'O que cada uma dessas pessoas fez pela liberdade, pela literatura e pela arte no Brasil?' },
+    { chave: 'pratica indigena', tema: 'Práticas indígenas', investigamos: 'Investigamos qual prática indígena mais despertou mais curiosidade: pesca, caça ou cultivo.', estudar: 'Como diferentes povos indígenas aprendem e ensinam essas práticas, de geração em geração?' },
+    { chave: 'comida indigena', tema: 'Alimentos indígenas', investigamos: 'Investigamos qual comida indígena mais pessoas gostariam de comer: tapioca, mandioca ou aipim.', estudar: 'Qual é a diferença entre mandioca e aipim, e como a tapioca é feita?' },
+    { chave: 'objetos indigenas', tema: 'Objetos indígenas', investigamos: 'Investigamos qual objeto indígena mais pessoas gostariam de ter: colares, pinturas ou vasos de argila.', estudar: 'O que esses objetos significam para os povos que os fazem, e como são feitos?' },
+    { chave: 'brincadeiras indigenas', tema: 'Brincadeiras indígenas', investigamos: 'Investigamos de quais brincadeiras indígenas mais pessoas gostam: peteca, cabo de guerra ou perna de pau.', estudar: 'Que outras brincadeiras e jogos indígenas existem, e o que cada povo aprende com eles?' },
+    { chave: 'personalidades negras', tema: 'Personalidades negras', investigamos: 'Investigamos qual personalidade negra mais pessoas gostamria de ser: Zumbi dos Palmares, Machado de Assis ou Ruth de Souza.', estudar: 'O que cada uma dessas pessoas fez pela liberdade, pela literatura e pela arte no Brasil?' },
   ],
   personalidades: [
     {

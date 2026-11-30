@@ -67,8 +67,8 @@ export function resumirPergunta(p: ResultadoPergunta, quiz: Pick<ResultadoQuiz, 
   let notaPerfil = '';
   if (mostrarPerfil) {
     const visivel = generos.reduce((s, g) => s + g.total, 0);
-    if (ocG.length > 0 || ocF.length > 0) notaPerfil = 'Alguns grupos ficam ocultos para proteger o anonimato. As respostas ocultas e as sem perfil entram só no total da turma.';
-    else if (visivel < total) notaPerfil = `${total - visivel} ${total - visivel === 1 ? 'resposta' : 'respostas'} sem perfil (anteriores à coleta de idade e gênero) entram só no total da turma. Os recortes usam apenas ${visivel} ${visivel === 1 ? 'resposta' : 'respostas'}.`;
+    if (ocG.length > 0 || ocF.length > 0) notaPerfil = 'Alguns grupos ficam ocultos para proteger o anonimato. As respostas ocultas e as sem perfil entram só no total geral.';
+    else if (visivel < total) notaPerfil = `${total - visivel} ${total - visivel === 1 ? 'resposta' : 'respostas'} sem perfil (anteriores à coleta de idade e gênero) entram só no total geral. Os recortes usam apenas ${visivel} ${visivel === 1 ? 'resposta' : 'respostas'}.`;
   }
   return {
     perguntaId: p.perguntaId, enunciado: p.enunciado, total, lideranca: l, frase: fraseLideranca(l),
@@ -80,7 +80,7 @@ export function resumirPergunta(p: ResultadoPergunta, quiz: Pick<ResultadoQuiz, 
 export const resumirQuiz = (dados: ResultadoQuiz) => dados.perguntas.map((p) => resumirPergunta(p, dados));
 
 export const LIMITES_DA_LEITURA = [
-  'Estes números descrevem apenas a turma que respondeu; não permitem falar de outras turmas nem de causas.',
+  'Estes números descrevem apenas quem respondeu; não permitem falar de outros grupos nem de causas.',
   'As alternativas são categorias sem ordem: por isso a moda (a mais escolhida) é a medida que faz sentido. Não calculamos média nem mediana das alternativas.',
   'O sistema guarda faixa etária, não a idade exata. Por isso não há idade média nem mediana exata.',
   ...(MIN_GRUPO > 1 ? ['Grupos com menos de ' + MIN_GRUPO + ' respostas na pergunta ficam ocultos, para ninguém ser reconhecido.'] : []),

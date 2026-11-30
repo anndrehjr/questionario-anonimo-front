@@ -56,13 +56,13 @@ export function ConclusaoFichas({ dados, apoio }: { dados: ResultadoQuiz; apoio?
   return <section className="presentation-slide palco-etapa palco-centro" aria-labelledby="palco-concl-titulo">
     <span className="presentation-eyebrow">CONCLUSÃO · RESULTADOS AO VIVO</span>
     <h1 id="palco-concl-titulo">Conclusão</h1>
-    <p className="palco-dica">Escolha uma questão para comentar o que a turma mostrou.</p>
+    <p className="palco-dica">Escolha uma questão para comentar o que as respostas mostraram.</p>
     <div className="ficha-grade">{fichas.map((x, i) => <button key={i} type="button" className="ficha-card" onClick={(e) => { setOrigem(e.currentTarget); setAberta(i); }}>
       <span className="ficha-num">Questão {x.numero}</span><span className="ficha-tema">{x.tema}</span></button>)}</div>
     {f && <PalcoDetalhe titulo={`Questão ${f.numero}: ${f.tema}`} onClose={() => setAberta(null)} retorno={origem}>
       <div className="ficha-corpo"><span className="ficha-num">Questão {f.numero}</span><h2>{f.tema}</h2>
         <h3>O que investigamos</h3><p>{f.investigamos}</p>
-        <h3>O que a turma mostrou</h3><p>{f.mostrou}</p>
+        <h3>O que as respostas mostraram</h3><p>{f.mostrou}</p>
         {f.comparacoes.map((c) => <p key={c}>{c}</p>)}
         {f.grupos.length > 0 && <details className="ficha-grupos"><summary>Ver cada grupo</summary>
           {f.grupos.map((g) => <div key={g.titulo}><h4>{g.titulo}</h4><ul>{g.linhas.map((l) => <li key={l.rotulo}><b>{l.rotulo}:</b> {l.texto}</li>)}</ul></div>)}</details>}

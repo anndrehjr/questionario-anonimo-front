@@ -6,7 +6,7 @@ import { verificarSessao, sair } from '../lib/api';
 import { ThemeToggle } from './ThemeToggle';
 
 export function PublicLayout() {
-  return <><header className="public-header"><span className="brand"><span className="brand-mark"><CircleHelp size={18}/></span> voto</span><span className="privacy-pill"><span className="privacy-dot"/> Anônimo e seguro</span></header><main><Outlet/></main></>;
+  return <><header className="public-header"><span className="brand"><span className="brand-mark"><CircleHelp size={18}/></span> voto</span><span className="privacy-pill"><span className="privacy-dot"/> Respostas sem nome</span></header><main><Outlet/></main></>;
 }
 
 export function PanelLoading({ text = 'Carregando painel…' }: { text?: string }) {
@@ -65,16 +65,16 @@ export function AdminLayout() {
           aria-label={mobileOpen ? 'Fechar navegação' : 'Abrir navegação'} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X/> : <Menu/>}</button></div>
       <div className="side-body" id="desk-navigation">
         <div className="side-label">Navegação</div>
-        <nav aria-label="Menu do professor">{links.map(({to, label, icon: Icon, active}) =>
+        <nav aria-label="Menu do painel">{links.map(({to, label, icon: Icon, active}) =>
           <Link key={to} className={'side-link' + (active ? ' selected' : '')} to={to} aria-current={active ? 'page' : undefined}
             onClick={() => { setMobileOpen(false); if (home && to === '/admin#questionarios') document.getElementById('questionarios')?.scrollIntoView(); }}>
             <Icon size={18}/>{label}{active && <i/>}</Link>)}</nav>
-        <div className="side-bottom"><div className="side-person"><span><GraduationCap size={20}/></span><div><b>Educador</b><small>Espaço do professor</small></div></div>
+        <div className="side-bottom"><div className="side-person"><span><GraduationCap size={20}/></span><div><b>Painel</b><small>Espaço de gestão</small></div></div>
           <button className="side-link" onClick={handleSair}><LogOut size={17}/>Sair do painel</button></div>
       </div>
     </aside>
     <div className="desk-main"><header className="desk-top"><div className="crumbs"><PanelLeft size={16}/><Link to="/admin">Painel</Link><ChevronRight size={13}/><strong>{current}</strong></div>
-      <div className="top-right"><span><ShieldCheck size={15}/> Ambiente anônimo</span><ThemeToggle/></div></header>
+      <div className="top-right"><span><ShieldCheck size={15}/> Respostas sem nome</span><ThemeToggle/></div></header>
       <main id="conteudo" className="desk-content"><Suspense fallback={<PanelLoading/>}><Outlet/></Suspense></main></div>
   </div>;
 }

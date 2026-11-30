@@ -1,17 +1,17 @@
-import { useState } from 'react';
-import { salvarTema, temaAtual, type Tema } from '../lib/tema';
+import { ROTULO_TEMA, salvarTema, useTema } from '../lib/tema';
 import { AnimatedThemeToggler } from './ui/animated-theme-toggler';
 
-/** Botão de tema com transição animada (círculo que se expande a partir do botão). O tema continua salvo por salvarTema (data-theme + localStorage). */
-export function ThemeToggle() {
-  const [tema, setTema] = useState<Tema>(temaAtual);
+/** Único botão de tema do produto (painel, login e apresentação): círculo que se expande a partir do botão. */
+export function ThemeToggle({ className = '' }: { className?: string }) {
+  const tema = useTema();
+  const destino = tema === 'dark' ? 'light' : 'dark';
   return (
     <AnimatedThemeToggler
-      className="theme-toggle"
+      className={('theme-toggle ' + className).trim()}
       theme={tema}
-      onThemeChange={(novo) => { salvarTema(novo); setTema(novo); }}
-      aria-label={tema === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
-      title={tema === 'dark' ? 'Tema claro' : 'Tema escuro'}
+      onThemeChange={salvarTema}
+      aria-label={`Tema ${ROTULO_TEMA[tema]}. Mudar para ${ROTULO_TEMA[destino]}`}
+      title={`Mudar para tema ${ROTULO_TEMA[destino]}`}
     />
   );
 }

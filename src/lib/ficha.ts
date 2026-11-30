@@ -39,6 +39,6 @@ export function construirFicha(r: ResumoPergunta, numero: number, apoio?: Conteu
   return {
     numero, tema: cfg?.tema ?? `Questão ${numero}`, enunciado: r.enunciado,
     investigamos: cfg?.investigamos ?? `Investigamos: ${r.enunciado}`, mostrou, comparacoes, grupos,
-    estudar: cfg?.estudar ?? 'Que novas perguntas esse resultado deixa para a turma pesquisar?',
+    estudar: cfg?.estudar ?? 'Que novas perguntas esse resultado deixa para o grupo pesquisar?',
   };
 }

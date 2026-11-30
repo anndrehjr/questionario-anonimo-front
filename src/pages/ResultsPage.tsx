@@ -1,3 +1,4 @@
+import { entrarTelaCheia } from '../lib/telaCheia';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
@@ -58,7 +59,7 @@ export default function ResultsPage() {
     <button className="desk-btn" onClick={() => result.refetch()}>Tentar novamente</button><BackLink/></section>;
   const dados = result.data;
   return <div className="insights"><BackLink/><SectionHeader title={dados.titulo} description="Participação e distribuição das respostas por pergunta."
-    action={<div className="results-actions"><Link className="desk-btn" to={'/admin/quiz/' + quizId + '/apresentar'}><MonitorPlay size={16}/>Apresentar</Link>
+    action={<div className="results-actions"><Link className="desk-btn" to={'/admin/quiz/' + quizId + '/apresentar'} onClick={() => { void entrarTelaCheia(); }}><MonitorPlay size={16}/>Apresentar</Link>
       <button className="desk-btn accent" onClick={() => baixarResultados(dados, quiz?.slug ?? String(quizId))}><Download size={16}/>Exportar CSV</button></div>}/>
     <div className="results-summary"><div className="summary-icon"><Users size={20}/></div><div><span>Participações</span><strong>{dados.totalParticipacoes.toLocaleString('pt-BR')}</strong></div>
       <div className="summary-divider"/><div><span>Perguntas</span><strong>{dados.perguntas.length}</strong></div>
@@ -69,7 +70,7 @@ export default function ResultsPage() {
       }}><Copy size={15}/>Copiar link</button></div>
     <div className="results-list">{dados.perguntas.map((p,i) => <QuestionResult key={p.perguntaId} numero={i + 1} pergunta={p} faixas={dados.faixas ?? []} apoio={conteudoDoQuiz(quiz?.slug)}/>)}</div>
     <ConclusaoView dados={dados}/>
-    <div className="desk-foot result-foot"><span><ShieldCheck size={16}/>Resultados anônimos e agrupados por pergunta.</span>
+    <div className="desk-foot result-foot"><span><ShieldCheck size={16}/>{dados.coletaPerfil ? 'Resultados sem nome, agrupados por pergunta, gênero e faixa etária. Em grupos pequenos, uma resposta pode ser reconhecível.' : 'Resultados sem nome, agrupados por pergunta.'}</span>
       {!isMock && <button className="template-link" onClick={() => setConfirmar(true)}><RotateCcw size={14}/>Zerar respostas</button>}</div>
     {confirmar && <PanelDialog title="Zerar respostas?" danger busy={reset.isPending} onClose={() => setConfirmar(false)}>
       <p>Todas as respostas deste questionário serão removidas permanentemente.</p><div className="dialog-buttons">

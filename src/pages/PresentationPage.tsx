@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Expand, Moon, QrCode, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Expand, Minimize, QrCode, X } from 'lucide-react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { QRCodeSVG } from 'qrcode.react';
 import { BackLink, PanelLoading } from '../components/layouts';
@@ -12,6 +12,9 @@ import { fraseLideranca, lideranca } from '../lib/conclusao';
 import { calcularPercentuais } from '../lib/percentuais';
 import { conteudoDoQuiz } from '../lib/personalidades';
 import { MENSAGEM_ESTADO, gruposDaVisao, recorte, visoesDisponiveis, type Visao } from '../lib/recorte';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { entrarTelaCheia, sairTelaCheia, telaCheiaDisponivel, useTelaCheia } from '../lib/telaCheia';
+import { useTema } from '../lib/tema';
 import '../components/palco.css';
 
 type Etapa = { tipo: 'titulo' } | { tipo: 'pergunta'; indice: number } | { tipo: 'galeria' } | { tipo: 'conclusao' } | { tipo: 'obrigado' };
@@ -25,7 +28,8 @@ export default function PresentationPage() {
   const quizId = Number(id);
   const [indice, setIndice] = useState(0);
   const [qr, setQr] = useState(true);
-  const [claro, setClaro] = useState(false);
+  const claro = useTema() === 'light';
+  const telaCheia = useTelaCheia();
   const [controles, setControles] = useState(true);
   const [visao, setVisao] = useState<Visao>('geral');
   const [grupo, setGrupo] = useState<string | null>(null);
@@ -44,14 +48,14 @@ export default function PresentationPage() {
   const totalRef = useRef(total); totalRef.current = total;
   const avancar = () => setIndice((v) => Math.min(v + 1, totalRef.current - 1));
   const voltar = () => setIndice((v) => Math.max(0, v - 1));
-  const alternarTelaCheia = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+  const alternarTelaCheia = () => { if (document.fullscreenElement) void sairTelaCheia(); else void entrarTelaCheia(); };
 
   useEffect(() => {
     let timeout = 0;
     const mover = () => { setControles(true); window.clearTimeout(timeout); timeout = window.setTimeout(() => setControles(false), 3000); };
     const tecla = (e: KeyboardEvent) => {
       if (detalheAberto()) return; // o detalhe ampliado cuida das próprias teclas (Esc fecha só ele)
-      if (e.key === 'Escape') { if (document.fullscreenElement) document.exitFullscreen(); else navigate(`/admin/quizzes/${quizId}/resultados`); return; }
+      if (e.key === 'Escape') { if (document.fullscreenElement) void sairTelaCheia(); else navigate(`/admin/quizzes/${quizId}/resultados`); return; }
       if (e.key === 'ArrowRight') { e.preventDefault(); avancar(); }
       else if (e.key === ' ' && !interativo(e.target)) { e.preventDefault(); avancar(); } // espaço só avança fora de botões
       else if (e.key === 'ArrowLeft') voltar();
@@ -94,7 +98,7 @@ export default function PresentationPage() {
       {r.estado !== 'ok' ? <p className="presentation-empty" role="status">{r.estado === 'sem-respostas' && visaoAtiva === 'geral' ? 'Ainda sem respostas' : MENSAGEM_ESTADO[r.estado]}</p> :
         <div className="presentation-data">
           <div className="presentation-chart"><ResponsiveContainer width="100%" height="100%"><PieChart>
-            <Pie data={opcoes} dataKey="votos" nameKey="texto" outerRadius="66%" label={({ percent }) => percent && percent >= .05 ? `${Math.round(percent * 100)}%` : ''} labelLine={false} stroke="none" isAnimationActive={!reduzMovimento()} animationBegin={0} animationDuration={500}>
+            <Pie data={opcoes} dataKey="votos" nameKey="texto" outerRadius="60%" label={({ percent }) => percent && percent >= .05 ? `${Math.round(percent * 100)}%` : ''} labelLine={false} stroke="none" isAnimationActive={!reduzMovimento()} animationBegin={0} animationDuration={500}>
               {opcoes.map((o, k) => <Cell key={o.opcaoId} fill={CORES_GRAFICO[k % CORES_GRAFICO.length]} />)}</Pie>
             <Tooltip formatter={(value, name) => [`${value} votos (${((Number(value) / r.total) * 100).toFixed(0)}%)`, name]} /></PieChart></ResponsiveContainer></div>
           <div className="presentation-legend">{opcoes.map((o, k) => <div className={`presentation-option ${eLider(o.opcaoId) ? 'winner' : ''}`} key={o.opcaoId}>
@@ -106,12 +110,12 @@ export default function PresentationPage() {
     </section>;
   }
 
-  return <section className={`presentation ${claro ? 'light' : ''} ${controles ? 'show-controls' : ''}`}>
-    <div className="presentation-top"><Link to={`/admin/quizzes/${quizId}/resultados`}><X size={19} /> <span>Sair da apresentação</span></Link>
-      <div><button aria-label="Alternar tema" onClick={() => setClaro(!claro)}>{claro ? <Moon size={18} /> : <Sun size={18} />}</button>
-        <button aria-label="Alternar QR Code" onClick={() => setQr(!qr)}><QrCode size={18} /></button>
-        <button aria-label="Alternar tela cheia" onClick={alternarTelaCheia}><Expand size={18} /></button></div></div>
-    {etapa.tipo === 'titulo' ? <section className="presentation-title-slide"><span className="presentation-eyebrow">VOZES DA TURMA · QUESTIONÁRIO ANÔNIMO</span><h1>{dados.titulo ?? quiz.titulo ?? 'Resultados da turma'}</h1>
+  return <section className={`presentation ${claro ? 'light' : ''} ${controles ? 'show-controls' : ''} ${telaCheia ? '' : 'fora-da-tela-cheia'}`}>
+    <div className="presentation-top"><Link to={`/admin/quizzes/${quizId}/resultados`} aria-label="Sair da apresentação"><X size={19} /> <span>Sair da apresentação</span></Link>
+      <div><ThemeToggle className="presentation-tema" />
+        <button aria-label="Alternar QR Code" aria-pressed={qr} onClick={() => setQr(!qr)}><QrCode size={18} /></button>
+        {telaCheiaDisponivel() && <button className="palco-tela-cheia" onClick={alternarTelaCheia}>{telaCheia ? <Minimize size={18} aria-hidden="true" /> : <Expand size={18} aria-hidden="true" />}<span>{telaCheia ? 'Sair da tela cheia' : 'Entrar em tela cheia'}</span></button>}</div></div>
+    {etapa.tipo === 'titulo' ? <section className="presentation-title-slide"><span className="presentation-eyebrow">QUESTIONÁRIO · RESPOSTAS SEM NOME</span><h1>{dados.titulo ?? quiz.titulo ?? 'Resultados'}</h1>
       {qr && <><p>Escaneie o código para compartilhar sua opinião.</p><div className="presentation-qr"><QRCodeSVG value={`${window.location.origin}/q/${quiz.slug}`} size={228} includeMargin /></div><span className="presentation-url">{window.location.origin}/q/{quiz.slug}</span></>}</section>
       : etapa.tipo === 'pergunta' ? renderPergunta(etapa.indice)
       : etapa.tipo === 'galeria' && apoio ? <GaleriaPersonalidades conteudo={apoio} />

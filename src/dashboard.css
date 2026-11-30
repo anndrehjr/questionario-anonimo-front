@@ -175,7 +175,7 @@
 .desk .presentation.light {background:radial-gradient(ellipse at 100% 0,#dbe7ff,transparent 60%),#f2f5fb}
 .desk .presentation-option {backdrop-filter:blur(10px);background:#ffffff08}
 .desk .presentation-slide {animation:panel-in .3s ease-out}
-.desk .presentation-chart {filter:drop-shadow(0 4px 0 #35426377)}
+
 .desk .presentation-controls:focus-within,.desk .presentation-top:focus-within {opacity:1}
 @media(min-width:1600px){.overview {gap:24px}.collection-head,.collection-summary {padding:24px}.quiz-row{padding:22px}.metric{padding:24px}}
 @media(max-width:1250px) {
