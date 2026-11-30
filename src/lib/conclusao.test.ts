@@ -30,19 +30,23 @@ describe('média de votos e perfil', () => {
 
 describe('privacidade', () => {
   it('oculta grupos de 1 a 4 e complementa quando só um fica oculto', () => {
-    expect(escolherOcultos({ a: 3, b: 9, c: 6 }).sort()).toEqual(['a', 'c']);
-    expect(escolherOcultos({ a: 3, b: 9 }).sort()).toEqual(['a', 'b']);
-    expect(escolherOcultos({ a: 5, b: 9 })).toEqual([]);
-    expect(escolherOcultos({ a: 0, b: 9 })).toEqual([]);
+    expect(escolherOcultos({ a: 3, b: 9, c: 6 }, [], 5).sort()).toEqual(['a', 'c']);
+    expect(escolherOcultos({ a: 3, b: 9 }, [], 5).sort()).toEqual(['a', 'b']);
+    expect(escolherOcultos({ a: 5, b: 9 }, [], 5)).toEqual([]);
+    expect(escolherOcultos({ a: 0, b: 9 }, [], 5)).toEqual([]);
   });
-  it('remove contagens ocultas e é idempotente', () => {
-    const q: ResultadoQuiz = { quizId: 1, titulo: 'T', totalParticipacoes: 12, coletaPerfil: true, faixas,
-      perguntas: [pergunta([{ opcaoId: 1, texto: 'X', votos: 8, porGenero: { homem: 2, mulher: 6 }, porFaixa: { a: 1, b: 7 } }, { opcaoId: 2, texto: 'Y', votos: 4, porGenero: { homem: 2, mulher: 2 }, porFaixa: { a: 1, b: 3 } }])] };
-    const r = aplicarPrivacidade(q); const p = r.perguntas[0];
-    expect(p.gruposOcultos!.genero.sort()).toEqual(['homem', 'mulher']);
-    expect(p.opcoes.every((o) => Object.keys(o.porGenero ?? {}).length === 0 && Object.keys(o.porFaixa ?? {}).length === 0)).toBe(true);
-    expect(JSON.stringify(aplicarPrivacidade(r))).toBe(JSON.stringify(r));
-    expect(resumirPergunta(p, r).generos.every((g) => g.oculto)).toBe(true);
+  it('sem mínimo (padrão): nenhum grupo com voto é ocultado e as contagens ficam intactas', () => {
+    const q: ResultadoQuiz = { quizId: 1, titulo: 'T', totalParticipacoes: 3, coletaPerfil: true, faixas,
+      perguntas: [pergunta([{ opcaoId: 1, texto: 'X', votos: 2, porGenero: { homem: 1, mulher: 1 }, porFaixa: { a: 1, b: 1 } }, { opcaoId: 2, texto: 'Y', votos: 1, porGenero: { homem: 1 }, porFaixa: { a: 1 } }])] };
+    const r = aplicarPrivacidade(q);
+    expect(r.perguntas[0].gruposOcultos).toEqual({ genero: [], faixa: [] });
+    expect(r.perguntas[0].opcoes[0].porGenero).toEqual({ homem: 1, mulher: 1 });
+    expect(resumirPergunta(r.perguntas[0], r).generos.every((g) => !g.oculto)).toBe(true);
+  });
+  it('grupos já ocultados pela API continuam ocultos (compatibilidade)', () => {
+    const q: ResultadoQuiz = { quizId: 1, titulo: 'T', totalParticipacoes: 3, coletaPerfil: true, faixas,
+      perguntas: [{ ...pergunta([{ opcaoId: 1, texto: 'X', votos: 3, porGenero: { mulher: 3 }, porFaixa: {} }]), gruposOcultos: { genero: ['homem'], faixa: ['a'] } }] };
+    expect(aplicarPrivacidade(q).perguntas[0].gruposOcultos!.genero).toContain('homem');
   });
 });
 

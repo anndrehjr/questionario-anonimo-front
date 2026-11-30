@@ -26,12 +26,14 @@ describe('recorte por visão', () => {
     expect(recorte(p, 'idade', 'b', q).total).toBe(6);
   });
   it('faixa sem votos: sem respostas', () => expect(recorte(p, 'idade', 'c', q).estado).toBe('sem-respostas'));
-  it('grupo protegido: oculto, sem contagens', () => {
-    const prot = aplicarPrivacidade(quiz()); // 6 em cada grupo grande não oculta; força um grupo pequeno
-    prot.perguntas[0].opcoes[0].porGenero = { homem: 2 }; prot.perguntas[0].opcoes[1].porGenero = { mulher: 9 };
-    const r2 = aplicarPrivacidade(prot);
+  it('grupo marcado como oculto pela API: oculto, sem contagens', () => {
+    const r2 = quiz(); r2.perguntas[0].gruposOcultos = { genero: ['homem'], faixa: [] };
     expect(recorte(r2.perguntas[0], 'genero', 'homem', r2).estado).toBe('oculto');
     expect(recorte(r2.perguntas[0], 'genero', 'homem', r2).total).toBe(0);
+  });
+  it('sem mínimo: grupo pequeno (1 voto) aparece', () => {
+    const r3 = aplicarPrivacidade({ ...quiz(), perguntas: [{ ...quiz().perguntas[0], opcoes: [{ opcaoId: 1, texto: 'X', votos: 1, porGenero: { homem: 1 }, porFaixa: { a: 1 } }] }] });
+    expect(recorte(r3.perguntas[0], 'genero', 'homem', r3)).toMatchObject({ estado: 'ok', total: 1 });
   });
   it('sem coleta de perfil: só Geral e perspectiva indisponível', () => {
     const s = { ...quiz(), coletaPerfil: false };

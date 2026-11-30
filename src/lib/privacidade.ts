@@ -1,13 +1,13 @@
 import type { Genero, ResultadoPergunta, ResultadoQuiz } from '../types';
 
-/** Menor número de respostas (na mesma pergunta) para mostrar um grupo de gênero ou faixa etária. */
-export const MIN_GRUPO = 5;
+/** Menor número de respostas (na mesma pergunta) para mostrar um grupo. Decisão do professor: 1 = sem mínimo (todo grupo com voto aparece). */
+export const MIN_GRUPO = 1;
 const GENEROS: Genero[] = ['homem', 'mulher'];
 
 /** Chaves a ocultar: grupos com 1 a 4 respostas e, se só um foi ocultado, o menor outro grupo (evita achar o oculto por subtração). */
-export function escolherOcultos(totais: Record<string, number>, jaOcultos: string[] = []): string[] {
+export function escolherOcultos(totais: Record<string, number>, jaOcultos: string[] = [], minimo = MIN_GRUPO): string[] {
   const ocultos = new Set(jaOcultos);
-  for (const [chave, n] of Object.entries(totais)) if (n > 0 && n < MIN_GRUPO) ocultos.add(chave);
+  for (const [chave, n] of Object.entries(totais)) if (n > 0 && n < minimo) ocultos.add(chave);
   if (ocultos.size === 1) {
     const outro = Object.entries(totais).filter(([c, n]) => n > 0 && !ocultos.has(c)).sort((a, b) => a[1] - b[1])[0];
     if (outro) ocultos.add(outro[0]);

@@ -51,7 +51,7 @@ export function fraseLideranca(l: Lideranca | null): string {
 function resumoGrupo(chave: string, rotulo: string, pergunta: ResultadoPergunta, campo: 'porGenero' | 'porFaixa', ocultos: string[]): GrupoResumo {
   const opcoes = pergunta.opcoes.map((o) => ({ opcaoId: o.opcaoId, texto: o.texto, votos: (o[campo] as Record<string, number> | undefined)?.[chave] ?? 0 }));
   const total = opcoes.reduce((s, o) => s + o.votos, 0);
-  if (ocultos.includes(chave)) return { chave, rotulo, total: 0, oculto: true, lideranca: null, frase: `Oculto para proteger o anonimato (grupo com poucas respostas; mínimo de ${MIN_GRUPO}).` };
+  if (ocultos.includes(chave)) return { chave, rotulo, total: 0, oculto: true, lideranca: null, frase: 'Oculto para proteger o anonimato (grupo com poucas respostas).' };
   const l = lideranca(opcoes);
   return { chave, rotulo, total, oculto: false, lideranca: l, frase: l ? fraseLideranca(l) : 'Sem respostas neste grupo.' };
 }
@@ -83,5 +83,5 @@ export const LIMITES_DA_LEITURA = [
   'Estes números descrevem apenas a turma que respondeu; não permitem falar de outras turmas nem de causas.',
   'As alternativas são categorias sem ordem: por isso a moda (a mais escolhida) é a medida que faz sentido. Não calculamos média nem mediana das alternativas.',
   'O sistema guarda faixa etária, não a idade exata. Por isso não há idade média nem mediana exata.',
-  'Grupos com menos de ' + MIN_GRUPO + ' respostas na pergunta ficam ocultos, para ninguém ser reconhecido.',
+  ...(MIN_GRUPO > 1 ? ['Grupos com menos de ' + MIN_GRUPO + ' respostas na pergunta ficam ocultos, para ninguém ser reconhecido.'] : []),
 ];
